@@ -1,6 +1,6 @@
 {
     "name": "aryanpazadeh/laravel-auth-kit",
-    "description": "A reusable Laravel Blade auth UI, including styling for the Livewire Starter Kit.",
+    "description": "An interactive Laravel auth UI installer with Livewire Starter Kit styling.",
     "type": "library",
     "license": "MIT",
     "require": {

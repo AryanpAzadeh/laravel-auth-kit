@@ -7,14 +7,18 @@ A reusable, RTL-friendly login and registration UI for Laravel Blade. When insta
 Paste this one line in the Laravel project root:
 
 ```sh
-composer config repositories.auth-kit vcs https://github.com/AryanpAzadeh/laravel-auth-kit.git && composer require aryanpazadeh/laravel-auth-kit:^1.0 && php artisan auth-kit:install --force
+composer config repositories.auth-kit vcs https://github.com/AryanpAzadeh/laravel-auth-kit.git && composer require aryanpazadeh/laravel-auth-kit:^1.0 && php artisan auth-kit:install
 ```
 
-The installer detects the Livewire Starter Kit and adds its stylesheet to the existing auth pages and the account security page. It keeps the starter kit's Blade views, routes, Livewire actions, validation, optional Chisel 2FA sections, and passkey components in place. The stylesheet follows the starter kit's current light or dark mode.
+The installer checks the project before opening its setup wizard. It reports the detected Laravel app name, Livewire Starter Kit auth layout, locale-based direction, a literal accent color found in the app CSS, and common public logo paths.
+
+The wizard lets you choose the primary hex color, page direction, and light/dark logo files. Logo paths can be relative to the project root or absolute; PNG, JPG, WEBP, and SVG are supported. Press Enter to accept a detected suggestion, or enter `none` to skip a logo. The existing Livewire Starter Kit layout variant is preserved.
+
+For the Livewire Starter Kit, the installer styles existing auth and security screens. It keeps the starter kit's Blade views, routes, Livewire actions, validation, optional Chisel 2FA sections, and passkey components in place. The stylesheet follows the starter kit's current light or dark mode.
 
 For other Laravel Blade projects, the installer copies the standalone login and registration views and layout component. Those views use the standard Laravel auth route names: `login`, `register`, and optionally `password.request`.
 
-Existing files are backed up under `storage/app/auth-kit-backups/` before the installer changes them.
+If destination files already exist, the wizard asks before changing them and saves a timestamped backup under `storage/app/auth-kit-backups/`. Use `--force` to skip that confirmation; in non-interactive environments, `--force` is required when files already exist.
 
 ## Manual install
 
