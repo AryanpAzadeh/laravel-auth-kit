@@ -692,7 +692,7 @@ class InstallAuthKitCommand extends Command
     private function setHtmlDirection(string $contents, string $direction): string
     {
         $contents = preg_replace_callback(
-            '/<html\b([^>]*)>/i',
+            '/<html\b((?:"[^"]*"|\'[^\']*\'|[^\'">])*)>/i',
             function (array $matches) use ($direction): string {
                 $attributes = preg_replace('/\s+dir=["\'][^"\']*["\']/i', '', $matches[1]) ?? $matches[1];
 
