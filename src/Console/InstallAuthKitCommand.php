@@ -63,7 +63,7 @@ class InstallAuthKitCommand extends Command
 
             if (File::exists($layoutPath) && preg_match('/<html\b[^>]*\bdir=["\'](rtl|ltr)["\']/i', File::get($layoutPath), $matches) === 1) {
                 $defaultDirection = strtolower($matches[1]);
-                $directionSource = "dir فعلی در {$authLayout}";
+                $directionSource = "current dir in {$authLayout}";
             }
         }
 
@@ -100,16 +100,16 @@ class InstallAuthKitCommand extends Command
     private function showProjectSuggestions(array $suggestions): void
     {
         $this->newLine();
-        $this->info('بررسی پروژه انجام شد:');
-        $this->line("  نوع پروژه: {$suggestions['project_type']}");
-        $this->line("  نام برنامه: {$suggestions['app_name']}");
-        $this->line("  locale: {$suggestions['locale']}؛ پیشنهاد جهت: {$suggestions['direction']} ({$suggestions['direction_source']})");
-        $this->line("  قالب ورود: {$suggestions['auth_layout']}؛ این قالب حفظ می‌شود.");
-        $this->line("  رنگ پیشنهادی: {$suggestions['primary_color']} ({$suggestions['color_source']})");
-        $this->line('  لوگو: '.$this->formatDetectedPath($suggestions['logo_path']));
+        $this->info('Project inspection complete:');
+        $this->line("  Project type: {$suggestions['project_type']}");
+        $this->line("  Application name: {$suggestions['app_name']}");
+        $this->line("  Locale: {$suggestions['locale']}; suggested direction: {$suggestions['direction']} ({$suggestions['direction_source']})");
+        $this->line("  Authentication layout: {$suggestions['auth_layout']}; this layout will be preserved.");
+        $this->line("  Suggested color: {$suggestions['primary_color']} ({$suggestions['color_source']})");
+        $this->line('  Logo: '.$this->formatDetectedPath($suggestions['logo_path']));
 
         if ($suggestions['dark_logo_path'] !== null) {
-            $this->line('  لوگوی حالت تیره: '.$this->formatDetectedPath($suggestions['dark_logo_path']));
+            $this->line('  Dark logo: '.$this->formatDetectedPath($suggestions['dark_logo_path']));
         }
 
         $this->newLine();
@@ -143,8 +143,8 @@ class InstallAuthKitCommand extends Command
 
         $primaryColor = $this->askForPrimaryColor($suggestions['primary_color']);
         $directionChoice = $this->choice(
-            'جهت صفحه‌های احراز هویت؟',
-            ['auto — مطابق locale پروژه', 'rtl — راست‌به‌چپ', 'ltr — چپ‌به‌راست'],
+            'Authentication page direction?',
+            ['auto - follow the project locale', 'rtl - right to left', 'ltr - left to right'],
             $suggestions['direction'] === 'rtl' ? 1 : 2,
         );
         $direction = match (explode(' ', $directionChoice, 2)[0]) {
@@ -153,10 +153,10 @@ class InstallAuthKitCommand extends Command
             default => $suggestions['direction'],
         };
 
-        $logoPath = $this->askForLogoPath('مسیر فایل لوگوی روشن', $suggestions['logo_path']);
+        $logoPath = $this->askForLogoPath('Light logo file path', $suggestions['logo_path']);
         $darkLogoPath = $logoPath === null
             ? null
-            : $this->askForLogoPath('مسیر لوگوی حالت تیره (اختیاری)', $suggestions['dark_logo_path']);
+            : $this->askForLogoPath('Dark logo file path (optional)', $suggestions['dark_logo_path']);
 
         return [
             'primary_color' => $primaryColor,
@@ -169,21 +169,21 @@ class InstallAuthKitCommand extends Command
     private function askForPrimaryColor(string $defaultColor): string
     {
         while (true) {
-            $answer = trim((string) $this->ask('رنگ اصلی برند (hex)', $defaultColor));
+            $answer = trim((string) $this->ask('Primary brand color (hex)', $defaultColor));
             $color = $this->normalizeHexColor($answer);
 
             if ($color !== null) {
                 return $color;
             }
 
-            $this->error('رنگ را با قالب #RRGGBB یا #RGB وارد کن؛ نمونه: #4654C7.');
+            $this->error('Enter a color in #RRGGBB or #RGB format, for example #4654C7.');
         }
     }
 
     private function askForLogoPath(string $question, ?string $suggestedPath): ?string
     {
         while (true) {
-            $answer = trim((string) $this->ask("{$question} (برای رد کردن none)", $suggestedPath ?? ''));
+            $answer = trim((string) $this->ask("{$question} (enter none to skip)", $suggestedPath ?? ''));
 
             if ($answer === '' && $suggestedPath === null) {
                 return null;
@@ -196,7 +196,7 @@ class InstallAuthKitCommand extends Command
             $path = $this->resolveUserPath($answer);
 
             if (! is_file($path)) {
-                $this->error("فایل پیدا نشد: {$answer}");
+                $this->error("File not found: {$answer}");
 
                 continue;
             }
@@ -204,7 +204,7 @@ class InstallAuthKitCommand extends Command
             $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
             if (! in_array($extension, ['png', 'jpg', 'jpeg', 'webp', 'svg'], true)) {
-                $this->error('فرمت لوگو باید PNG، JPG، WEBP یا SVG باشد.');
+                $this->error('The logo must be a PNG, JPG, WEBP, or SVG file.');
 
                 continue;
             }
@@ -247,8 +247,8 @@ class InstallAuthKitCommand extends Command
     private function detectPrimaryColor(): array
     {
         $candidates = [
-            [public_path('vendor/auth-kit/auth-kit-starterkit.css'), '/--auth-kit-primary:\s*(#[0-9a-f]{3,6})/i', 'CSS فعلی Auth Kit'],
-            [public_path('vendor/auth-kit/auth-kit.css'), '/--auth-primary:\s*(#[0-9a-f]{3,6})/i', 'CSS فعلی Auth Kit'],
+            [public_path('vendor/auth-kit/auth-kit-starterkit.css'), '/--auth-kit-primary:\s*(#[0-9a-f]{3,6})/i', 'existing Auth Kit CSS'],
+            [public_path('vendor/auth-kit/auth-kit.css'), '/--auth-primary:\s*(#[0-9a-f]{3,6})/i', 'existing Auth Kit CSS'],
             [resource_path('css/app.css'), '/--color-accent:\s*(#[0-9a-f]{3,6})/i', 'resources/css/app.css'],
             [resource_path('css/app.css'), '/--color-primary:\s*(#[0-9a-f]{3,6})/i', 'resources/css/app.css'],
             [resource_path('css/app.css'), '/--primary:\s*(#[0-9a-f]{3,6})/i', 'resources/css/app.css'],
@@ -266,7 +266,7 @@ class InstallAuthKitCommand extends Command
             }
         }
 
-        return ['#4654C7', 'پیش‌فرض Auth Kit؛ رنگ hex قابل‌استفاده در CSS پیدا نشد'];
+        return ['#4654C7', 'Auth Kit default; no usable hex color found in CSS'];
     }
 
     private function detectLogoPath(bool $dark): ?string
@@ -312,7 +312,7 @@ class InstallAuthKitCommand extends Command
     private function formatDetectedPath(?string $path): string
     {
         if ($path === null) {
-            return 'پیدا نشد؛ می‌توانی مسیر را دستی وارد کنی.';
+            return 'Not found; you can enter a path manually.';
         }
 
         return str_replace(base_path().DIRECTORY_SEPARATOR, '', $path);
@@ -528,7 +528,7 @@ class InstallAuthKitCommand extends Command
         }
 
         $this->info("Laravel Auth Kit installed for {$projectType}.");
-        $this->line("رنگ اصلی: {$primaryColor}");
+        $this->line("Primary color: {$primaryColor}");
 
         return self::SUCCESS;
     }
@@ -548,13 +548,13 @@ class InstallAuthKitCommand extends Command
             return false;
         }
 
-        $this->warn('این فایل‌ها پیش از تغییر به storage/app/auth-kit-backups/ کپی می‌شوند:');
+        $this->warn('These files will be backed up to storage/app/auth-kit-backups/ before being changed:');
 
         foreach ($existingFiles as $path) {
             $this->line("  {$path}");
         }
 
-        return $this->confirm('ادامه بدهم و فایل‌های موجود را به‌روزرسانی کنم؟', true);
+        return $this->confirm('Continue and update the existing files?', true);
     }
 
     /**
