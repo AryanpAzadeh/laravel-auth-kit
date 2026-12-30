@@ -650,6 +650,23 @@ class InstallAuthKitCommand extends Command
             }
         }
 
+        $themeToggle = <<<'BLADE'
+{{-- auth-kit-theme-toggle --}}
+<button type="button" class="auth-kit-starter-theme-toggle" x-data x-on:click="$flux.appearance = $flux.dark ? 'light' : 'dark'" :aria-label="$flux.dark ? 'Switch to light mode' : 'Switch to dark mode'" :title="$flux.dark ? 'Switch to light mode' : 'Switch to dark mode'">
+    <svg class="auth-kit-starter-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" /></svg>
+    <svg class="auth-kit-starter-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
+</button>
+{{-- /auth-kit-theme-toggle --}}
+BLADE;
+
+        if (! str_contains($contents, '{{-- auth-kit-theme-toggle --}}')) {
+            $contents = preg_replace_callback('/<\/body\s*>/i', fn (): string => $themeToggle."\n</body>", $contents, 1, $count) ?? '';
+
+            if ($count !== 1) {
+                return null;
+            }
+        }
+
         if ($lightLogoAsset === null) {
             return $contents;
         }
@@ -758,9 +775,8 @@ class InstallAuthKitCommand extends Command
 
     private function injectStylesheetLink(string $contents): ?string
     {
-        $marker = '<!-- auth-kit-starterkit-styles -->';
-
-        if (str_contains($contents, $marker)) {
+        if (str_contains($contents, '{{-- auth-kit-starterkit-styles --}}')
+            || str_contains($contents, '<!-- auth-kit-starterkit-styles -->')) {
             return $contents;
         }
 
