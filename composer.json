@@ -1,0 +1,25 @@
+{
+    "name": "aryanpazadeh/laravel-auth-kit",
+    "description": "A reusable, RTL-friendly login and registration UI for Laravel Blade.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.2",
+        "illuminate/console": "^10.0 || ^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^10.0 || ^11.0 || ^12.0 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "AryanpAzadeh\\LaravelAuthKit\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "AryanpAzadeh\\LaravelAuthKit\\AuthKitServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
