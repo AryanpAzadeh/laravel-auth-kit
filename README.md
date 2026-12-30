@@ -1,8 +1,6 @@
 # Laravel Auth Kit
 
-A reusable login and registration page for Laravel Blade. It carries the centered card and patterned frame from the Sotoon auth screens, with responsive layout, right-to-left support, validation feedback, and a persisted light/dark theme switch.
-
-The views use standard Laravel auth route names: `login`, `register`, and optionally `password.request`. The package does not require BlatUI, Livewire, Tailwind, Alpine, or a JavaScript package.
+A reusable, RTL-friendly login and registration UI for Laravel Blade. When installed in the [official Livewire Starter Kit](https://github.com/laravel/livewire-starter-kit), the kit styles its existing authentication and security screens, including two-factor authentication and passkey flows.
 
 ## Install in a Laravel project
 
@@ -12,13 +10,17 @@ Paste this one line in the Laravel project root:
 composer config repositories.auth-kit vcs https://github.com/AryanpAzadeh/laravel-auth-kit.git && composer require aryanpazadeh/laravel-auth-kit:^1.0 && php artisan auth-kit:install --force
 ```
 
-The installer copies the Blade component and the login/registration views into `resources/views`, then copies the standalone stylesheet into `public/vendor/auth-kit/`. If any destination already exists, it saves a timestamped backup under `storage/app/auth-kit-backups/` before replacing it.
+The installer detects the Livewire Starter Kit and adds its stylesheet to the existing auth pages and the account security page. It keeps the starter kit's Blade views, routes, Livewire actions, validation, optional Chisel 2FA sections, and passkey components in place. The stylesheet follows the starter kit's current light or dark mode.
 
-The project should expose the standard Laravel auth routes. If its route names differ, update the `route(...)` calls in the installed views. Set `brand-name`, `home-url`, `logo`, `dark-logo`, and `direction` on `<x-auth-kit.layout>` in each view to customize the branding.
+For other Laravel Blade projects, the installer copies the standalone login and registration views and layout component. Those views use the standard Laravel auth route names: `login`, `register`, and optionally `password.request`.
+
+Existing files are backed up under `storage/app/auth-kit-backups/` before the installer changes them.
 
 ## Manual install
 
-Copy the package's `resources/views/components/auth-kit/layout.blade.php` and `resources/views/auth/*.blade.php` into the matching paths in the Laravel app, then copy `resources/css/auth-kit.css` to `public/vendor/auth-kit/auth-kit.css`.
+In a Livewire Starter Kit project, copy `resources/css/auth-kit-starterkit.css` to `public/vendor/auth-kit/auth-kit-starterkit.css`, add a conditional stylesheet link to `resources/views/partials/head.blade.php`, add a `data-auth-kit-starter` attribute to the auth layout body element, and add `auth-kit-starter-security` to the root section in `resources/views/pages/settings/security.blade.php`.
+
+In another Laravel project, copy `resources/views/components/auth-kit/layout.blade.php` and `resources/views/auth/*.blade.php` into the matching paths, then copy `resources/css/auth-kit.css` to `public/vendor/auth-kit/auth-kit.css`.
 
 ## License
 
